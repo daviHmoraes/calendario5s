@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendário 5S</title>
+<style>
+:root{font-family:Inter,system-ui,sans-serif;color:#172d26;background:#f0f4ef;color-scheme:light;--green:#18563e;--border:#dce6dc}
+*{box-sizing:border-box}
+body{margin:0}
+header{background:#113c2d;color:white;padding:30px max(20px,calc((100% - 1100px)/2));border-bottom:5px solid #abdc97}
+h1{margin:0;font-size:clamp(28px,5vw,44px);letter-spacing:-.05em}
+header p{margin:8px 0 0;color:#d3e7d7}
+main{max-width:1140px;margin:28px auto;padding:0 20px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:20px;align-items:start}
+.card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:0 5px 18px #183b2210}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.controls{display:flex;gap:6px;align-items:center}
+button,select{font:inherit;color:inherit;border:1px solid var(--border);border-radius:10px;background:#fff;min-height:42px;padding:6px 10px}
+button{cursor:pointer}
+button:hover:not(:disabled),select:hover{background:#e8f4e8}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #397d5a;outline-offset:2px}
+.month{text-transform:capitalize;margin:0;font-size:clamp(19px,3vw,26px);letter-spacing:-.04em}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week{color:#52685b;text-align:center;font-weight:650;font-size:12px;padding-bottom:8px}
+.day{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;min-height:65px;padding:9px;font-weight:700;color:#53675b;background:#f7f9f6}
+.day.scheduled{background:#e7f3e5;color:#164b37;border-color:#d3e8d0}
+.day[aria-pressed=true]{background:#18563e;color:white;border-color:#18563e}
+.day[aria-current=date]{box-shadow:inset 0 0 0 2px #67a87a}
+.day:hover[aria-pressed=true]{background:#12462f}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.legend,footer,.detail p{font-size:14px;color:#52685b}
+.legend{display:flex;gap:8px;align-items:center;margin:16px 0 0}
+.detail{border-top:4px solid #317b54}
+.detail h2{margin:0;font-size:19px}
+.detail p{line-height:1.5;margin:12px 0}
+#date{font-weight:650;color:#214736}
+ul{list-style:none;padding:0;margin:0}
+li{background:#f0f6ee;border-radius:10px;margin-top:8px;padding:10px 12px;overflow-wrap:anywhere}
+footer{padding:16px 0}a{color:var(--green)}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.card{padding:14px}.day{min-height:51px;padding:6px}.grid{gap:4px}main{padding:0 12px;margin-top:16px}}
+</style>
+</head>
+<body>
+<header><h1>Calendário 5S</h1><p>Selecione um dia para ver quem está na escala.</p></header>
+<main>
+<div class="layout">
+<section class="card" aria-labelledby="month">
+<div class="toolbar">
+<h2 id="month" class="month"></h2>
+<div class="controls">
+<button id="prev" aria-label="Mês anterior">‹</button>
+<select id="jump" aria-label="Escolher mês"></select>
+<button id="next" aria-label="Próximo mês">›</button>
+</div>
+</div>
+<div class="grid week" aria-hidden="true"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
+<div class="grid" id="days"></div>
+<p class="legend"><span class="dot" aria-hidden="true"></span> Dia com responsáveis na escala</p>
+</section>
+<section class="card detail" aria-labelledby="detail" aria-live="polite" aria-atomic="true">
+<h2 id="detail">Responsáveis do dia</h2>
+<p id="date"></p>
+<p id="status" hidden></p>
+<ul id="people"></ul>
+</section>
+</div>
+<footer><a href="https://docs.google.com/spreadsheets/d/1Y0G-FzO2Yr7BZ1qF9DJ0Es4fgtnZcSmv/edit" target="_blank" rel="noopener noreferrer">Planilha de origem</a> · 09/09/2025 a 18/12/2026</footer>
+</main>
+<script>
+// Cada par associa o dia à lista da planilha. O hífen indica uma célula vazia.
+const groups = {
+  A: 'Patrícia, Nicolas, Camile',
+  B: 'Arthur Martins, Igor, Lucas, Pedro Luiz',
+  C: 'Gustavo, Joaquim, Murilo, Renan',
+  D: 'Mateus, Heitor, Arthur Jardim, Arthur Miguel',
+  E: 'João, Marcus, Pedro Henrique, Davi',
+  F: 'Christian, Nathan, Arthur de Quadra',
+  G: 'João, Marcus, Pedro Pontes, Davi',
+  H: 'Christian, Nathan, Artur de Quadra',
+  I: 'Lucas, Joaquim, Murilo, Pedro Luiz',
+  J: 'Arthur Martins, Igor, Renan, Joaquim'
+};
+const schedule = {
+  '2025-09': '09A 10B 11C 12D 15E 16F 17A 18B 19C 22D 23E 24F 25A 26B 29C 30D',
+  '2025-10': '01E 02F 03A 06B 07C 08D 09E 10F 13A 14B 15C 16D 17E 20F 21A 22B 23C 24D 27E 28F 29A 30B 31C',
+  '2025-11': '03D 04G 05F 06A 07B 10C 11D 12G 13F 14A 17B 18C 19D 24A 25B 26C 27D 28G',
+  '2025-12': '01F 02A 03B 04C 05D 08G 09F 10A 11B 12C',
+  '2026-02': '02D 03G 04F 05A 06B 09C 10D 11G 12H 13A 16B 17C 18D 19G 20H 23A 24B 25C 26D 27G',
+  '2026-03': '02H 03A 04B 05C 06D 09G 10H 11A 12B 13C 16D 17G 18F 19A 20B 23C 24D 25G 26F 27A 30B 31C',
+  '2026-04': '01D 02G 03F 06A 07B 08C 09D 10G 13F 14A 15B 16C 17D 20G 21F 22A 23B 24C 27D 28G 29F 30A',
+  '2026-05': '01- 04C 05D 06G 07F 08A 11B 12C 13D 14G 15F 18A 19B 20C 21D 22G 25F 26A 27B 28C 29D',
+  '2026-06': '01G 02F 03A 04- 05- 08D 09G 10F 11A 12B 15C 16D 17G 18F 19A 22B 23C 24D 25G 26F 29A 30B',
+  '2026-07': '01C 02D 03G 06F 07A 08B 09C 10D 13G 14F 15A 16B 17C 20D 21G 22F 23A 24B 27C 28D 29G 30F 31A',
+  '2026-08': '03B 04C 05D 06G 07F 10A 11B 12C 13D 14G 17F 18A 19B 20C 21D 24G 25F 26A 27B 28C 31D',
+  '2026-09': '01G 02F 03A 04B 07C 08D 09G 10F 11A 14B 15C 16D 17G 18F 21A 22B 23C 24D 25G 28F 29A 30B',
+  '2026-10': '01C 02D 05G 06F 07A 08I 09J 12- 13- 14F 15A 16B 19C 20D 21G 22F 23A 26B 27C 28D 29G 30F',
+  '2026-11': '02A 03B 04C 05D 06G 09F 10A 11B 12C 13D 16G 17F 18A 19B 20C 23D 24G 25F 26A 27B 30C',
+  '2026-12': '01D 02G 03F 04A 07B 08C 09D 10G 11F 14A 15B 16C 17D 18G'
+};
+const assignments = new Map();
+for (const [month, entries] of Object.entries(schedule)) {
+  for (const entry of entries.split(' ')) {
+    const names = groups[entry[2]]?.split(', ') ?? [];
+    assignments.set(month + '-' + entry.slice(0, 2), names);
+  }
+}
+
+const monthFormat = new Intl.DateTimeFormat('pt-BR', {month:'long',year:'numeric',timeZone:'UTC'});
+const dayFormat = new Intl.DateTimeFormat('pt-BR', {dateStyle:'full',timeZone:'UTC'});
+const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'America/Sao_Paulo'}).format(new Date());
+const dates = [...assignments.keys()].sort();
+const pad = number => String(number).padStart(2,'0');
+const months = [];
+const [firstYear, firstMonth] = dates[0].split('-').map(Number);
+for (let cursor = new Date(Date.UTC(firstYear, firstMonth - 1, 1));
+     cursor.toISOString().slice(0,7) <= dates.at(-1).slice(0,7);
+     cursor.setUTCMonth(cursor.getUTCMonth() + 1)) {
+  months.push(cursor.toISOString().slice(0,7));
+}
+
+const get = id => document.getElementById(id);
+const grid = get('days');
+const jump = get('jump');
+for (const month of months) {
+  const label = monthFormat.format(new Date(month + '-01T00:00Z'));
+  jump.add(new Option(label.charAt(0).toUpperCase() + label.slice(1), month));
+}
+let monthIndex = months.indexOf(today.slice(0,7));
+if (monthIndex === -1) monthIndex = today < dates[0] ? 0 : months.length - 1;
+
+function showDay(key, button) {
+  grid.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
+  button.setAttribute('aria-pressed','true');
+  const names = assignments.get(key) ?? [];
+  get('date').textContent = dayFormat.format(new Date(key + 'T00:00Z'));
+  get('status').hidden = names.length > 0;
+  get('status').textContent = assignments.has(key)
+    ? 'A planilha deixou os responsáveis em branco para este dia.'
+    : 'Sem escala registrada para este dia.';
+  get('people').replaceChildren(...names.map(name => {
+    const item = document.createElement('li');
+    item.textContent = name;
+    return item;
+  }));
+}
+
+function renderMonth() {
+  const month = months[monthIndex];
+  const [year, number] = month.split('-').map(Number);
+  const first = new Date(Date.UTC(year, number - 1, 1));
+  const length = new Date(Date.UTC(year, number, 0)).getUTCDate();
+  const offset = first.getUTCDay();
+  get('month').textContent = monthFormat.format(first);
+  get('prev').disabled = monthIndex === 0;
+  get('next').disabled = monthIndex === months.length - 1;
+  jump.value = month;
+  grid.replaceChildren();
+  for (let i = 0; i < offset; i++) grid.append(document.createElement('span'));
+  const firstScheduled = dates.find(key => key.startsWith(month) && assignments.get(key).length);
+  const selected = today.startsWith(month) ? today : firstScheduled ?? month + '-01';
+  for (let day = 1; day <= length; day++) {
+    const key = month + '-' + pad(day);
+    const button = document.createElement('button');
+    const hasTeam = Boolean(assignments.get(key)?.length);
+    button.className = hasTeam ? 'day scheduled' : 'day';
+    button.textContent = day;
+    button.setAttribute('aria-pressed','false');
+    button.setAttribute('aria-label', dayFormat.format(new Date(key + 'T00:00Z')) + (hasTeam ? ', com responsáveis' : ', sem responsáveis'));
+    if (key === today) button.setAttribute('aria-current','date');
+    if (hasTeam) {
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.setAttribute('aria-hidden','true');
+      button.append(dot);
+    }
+    button.addEventListener('click', () => showDay(key, button));
+    grid.append(button);
+    if (key === selected) showDay(key, button);
+  }
+}
+get('prev').addEventListener('click', () => { monthIndex--; renderMonth(); });
+get('next').addEventListener('click', () => { monthIndex++; renderMonth(); });
+jump.addEventListener('change', () => { monthIndex = months.indexOf(jump.value); renderMonth(); });
+renderMonth();
+</script>
+</body>
+</html>
