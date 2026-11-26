@@ -5,72 +5,162 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calendário 5S</title>
 <style>
-:root{font-family:Inter,system-ui,sans-serif;color:#142f26;background:#f4f2e9;color-scheme:light;--green:#0b4533;--border:#d9dfd2}
-*{box-sizing:border-box}
-body{margin:0}
-header{background:#f1efe5;color:#083728;padding:30px max(20px,calc((100% - 1100px)/2));border-bottom:5px solid #60916f}
-h1{margin:0;font-size:clamp(28px,5vw,44px);letter-spacing:-.05em}
-header p{margin:8px 0 0;color:#445c4f}
-main{max-width:1140px;margin:28px auto;padding:0 20px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:20px;align-items:start}
-.card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:0 5px 18px #08372816}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.controls{display:flex;gap:6px;align-items:center}
-button,select{font:inherit;color:inherit;border:1px solid var(--border);border-radius:10px;background:#fff;min-height:42px;padding:6px 10px}
-button{cursor:pointer}
-button:hover:not(:disabled),select:hover{background:#e9f1e5}
-button:disabled{opacity:.4;cursor:default}
-:focus-visible{outline:3px solid #0b4533;outline-offset:2px}
-.month{text-transform:capitalize;margin:0;font-size:clamp(19px,3vw,26px);letter-spacing:-.04em}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.week{color:#445c4f;text-align:center;font-weight:650;font-size:12px;padding-bottom:8px}
-.day{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;min-height:65px;padding:9px;font-weight:700;color:#445c4f;background:#f8f8f1}
-.day.scheduled{background:#e1eddd;color:#0b4533;border-color:#bed3bc}
-.day[aria-pressed=true]{background:#0b4533;color:white;border-color:#0b4533}
-.day[aria-current=date]{box-shadow:inset 0 0 0 2px #60916f}
-.day:hover[aria-pressed=true]{background:#083728}
-.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
-.legend,footer,.detail p{font-size:14px;color:#445c4f}
-.legend{display:flex;gap:8px;align-items:center;margin:16px 0 0}
-.detail{border-top:4px solid #0b4533}
-.detail h2{margin:0;font-size:19px}
-.detail p{line-height:1.5;margin:12px 0}
-#date{font-weight:650;color:#083728}
-ul{list-style:none;padding:0;margin:0}
-li{background:#edf2e8;border-radius:10px;margin-top:8px;padding:10px 12px;overflow-wrap:anywhere}
-footer{padding:16px 0}a{color:var(--green)}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.card{padding:14px}.day{min-height:51px;padding:6px}.grid{gap:4px}main{padding:0 12px;margin-top:16px}}
-header{display:flex;align-items:center;gap:clamp(12px,3vw,22px)}
-.header-emblem{flex:none;display:grid;place-items:center;width:clamp(54px,10vw,76px);aspect-ratio:1;overflow:hidden}
-.header-emblem img{display:block;width:100%;height:100%;object-fit:contain;transform:scale(1.42)}
+:root {
+  font-family: "Aptos", "Segoe UI", system-ui, sans-serif;
+  color: #10372b;
+  background: #f3f1e8;
+  color-scheme: light;
+  --ink: #10372b;
+  --green: #07503a;
+  --mint: #dcebd9;
+  --muted: #476155;
+  --line: #d5ddd0;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+* { box-sizing: border-box; }
+body {
+  min-height: 100svh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 90% 12%, #dfeadb 0, transparent 42%), #f3f1e8;
+}
+.shell { width: min(100% - 48px, 1160px); margin-inline: auto; }
+.masthead { border-bottom: 1px solid #b7cbb8; background: #efede2; }
+.masthead .shell {
+  display: flex; align-items: center; gap: clamp(12px, 3vw, 26px);
+  padding-block: clamp(16px, 3vh, 28px);
+  animation: enter 550ms var(--ease) both;
+}
+.header-emblem { flex: none; width: clamp(54px, 9vw, 82px); aspect-ratio: 1; overflow: hidden; }
+.header-emblem img { display: block; width: 100%; height: 100%; object-fit: contain; transform: scale(1.42); }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(24px, 4vw, 46px); line-height: 1.05; letter-spacing: -.055em; }
+.masthead p { color: var(--muted); margin-top: 7px; font-size: clamp(.84rem, 2vw, 1rem); }
+main.shell { flex: 1; display: grid; align-content: center; padding-block: clamp(18px, 4vh, 44px); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(286px, .43fr); gap: clamp(14px, 2.5vw, 28px); }
+.card { min-width: 0; border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 16px 44px #10372b10; }
+.calendar { background: #fffefa; padding: clamp(13px, 2.4vw, 27px); animation: enter 560ms var(--ease) 50ms both; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.month { font-size: clamp(1.35rem, 3vw, 2.15rem); letter-spacing: -.055em; line-height: 1.08; }
+.controls { display: flex; align-items: center; gap: 5px; max-width: 100%; }
+button, select {
+  font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 12px;
+  background: #fffefa; min-height: 42px; padding: 6px 9px;
+  transition: background 190ms, border-color 190ms, box-shadow 190ms, transform 190ms var(--ease);
+}
+button, select { cursor: pointer; }
+.controls button { min-width: 42px; font-size: 1.35rem; line-height: 1; }
+button:disabled { opacity: .38; cursor: default; }
+:focus-visible { outline: 3px solid #277450; outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, 1vw, 8px); }
+.week { text-align: center; color: var(--muted); font-size: .75rem; font-weight: 750; padding-bottom: 8px; }
+.day {
+  min-width: 0; position: relative; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6px;
+  min-height: clamp(51px, 7.8vh, 84px); padding: 5px 0; background: #f7f8f1;
+  font-size: clamp(.88rem, 2vw, 1.13rem); font-weight: 750; font-variant-numeric: tabular-nums;
+}
+.day.scheduled { background: #e3efe1; border-color: #ccdfc8; }
+.day[aria-current=date] { border: 2px dashed #477853; }
+.day[aria-pressed=true] {
+  color: #fff; background: var(--green); border: 2px solid var(--green);
+  box-shadow: 0 0 0 2px #fffefa, 0 0 0 4px #54835c, 0 5px 13px #10372b45; z-index: 1;
+}
+.day[aria-pressed=true]::after { content: '✓'; font-size: .72rem; position: absolute; top: 2px; right: 4px; }
+.indicator { width: clamp(13px, 2vw, 27px); height: 5px; border-radius: 99px; background: #367d4c; }
+.day[aria-pressed=true] .indicator { background: #b4e39f; }
+.day:not(.scheduled)::before { content: ''; height: 5px; order: 1; }
+@media (hover: hover) {
+  .controls button:hover:not(:disabled), select:hover { background: var(--mint); border-color: #7c9f80; }
+  .day:hover { transform: translateY(-2px); border-color: #568561; background: #e9f2e5; box-shadow: 0 5px 10px #10372b24; z-index: 2; }
+  .day.scheduled:hover { background: #cce6c7; }
+  .day[aria-pressed=true]:hover { background: #054432; box-shadow: 0 0 0 2px #fffefa, 0 0 0 4px #54835c, 0 7px 15px #10372b52; }
+}
+button:active:not(:disabled) { transform: scale(.95); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; list-style: none; padding: 0; margin: 18px 0 0; color: var(--muted); font-size: .77rem; }
+.legend li { display: flex; align-items: center; gap: 7px; }
+
+.legend i { width: 13px; height: 13px; border-radius: 4px; background: #f7f8f1; border: 1px solid #aebdaf; }
+.legend .has { background: #b7d9b1; border-color: #68946d; }
+.legend .selected { background: var(--green); border-color: var(--green); }
+.legend .today { border: 2px dashed #477853; }
+.detail {
+  background: radial-gradient(ellipse at 100% 0%, #21614a, transparent 68%), #103a2c;
+  color: #fff; padding: clamp(17px, 2.5vw, 30px);
+  animation: enter 600ms var(--ease) 115ms both;
+}
+.detail h2 { color: #d0e9d1; font-size: .83rem; letter-spacing: .04em; font-weight: 700; }
+#date { display: block; white-space: nowrap; font-size: clamp(.93rem, 1.65vw, 1.22rem); font-weight: 750; margin-block: 10px 15px; }
+#status { color: #d0e9d1; font-size: .94rem; line-height: 1.45; }
+#people { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
+#people li { background: #ffffff12; border: 1px solid #ffffff29; border-radius: 11px; padding: 9px 11px; overflow-wrap: anywhere; }
+#people li::before { content: ''; display: inline-block; width: 7px; aspect-ratio: 1; border-radius: 50%; background: #b8de9b; margin-right: 9px; vertical-align: 2px; }
+.site-footer { border-top: 1px solid #cbd7c8; background: #edeee3; }
+.site-footer .shell { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 14px; padding-block: 13px; font-size: .78rem; color: var(--muted); }
+a { color: var(--green); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+@keyframes enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+[data-animate="selection"] { animation: select-day 250ms var(--ease); }
+@keyframes select-day { 50% { scale: .96; } }
+@media (max-width: 780px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  main.shell { align-content: start; }
+  #people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .shell { width: calc(100% - 24px); }
+  .card { border-radius: 18px; }
+  .controls { width: 100%; }
+  .controls select { flex: 1; min-width: 0; }
+  .day { border-radius: 8px; min-height: 46px; }
+  .day[aria-pressed=true]::after { top: 0; right: 2px; font-size: .62rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 </style>
 </head>
 <body>
-<header><div class="header-emblem"><img src="emblema-mi81.png" alt="Emblema MI 81" width="68" height="68"></div><div><h1>Calendário 5S · Turma MI81</h1><p>Selecione um dia para ver quem está na escala.</p></div></header>
-<main>
+<header class="masthead"><div class="shell">
+  <div class="header-emblem"><img src="emblema-mi81.png" alt="" width="68" height="68"></div>
+  <div><h1>Calendário 5S · Turma MI81</h1><p>Selecione um dia para ver quem está na escala.</p></div>
+</div></header>
+<main class="shell">
 <div class="layout">
-<section class="card" aria-labelledby="month">
-<div class="toolbar">
-<h2 id="month" class="month"></h2>
-<div class="controls">
-<button id="prev" aria-label="Mês anterior">‹</button>
-<select id="jump" aria-label="Escolher mês"></select>
-<button id="next" aria-label="Próximo mês">›</button>
-</div>
-</div>
-<div class="grid week" aria-hidden="true"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
-<div class="grid" id="days"></div>
-<p class="legend"><span class="dot" aria-hidden="true"></span> Dia com responsáveis na escala</p>
+<section class="card calendar" aria-labelledby="month">
+  <div class="toolbar">
+    <h2 id="month" class="month" aria-live="polite"></h2>
+    <div class="controls">
+      <button id="prev" type="button" aria-label="Mês anterior">‹</button>
+      <select id="jump" aria-label="Escolher mês e ano"></select>
+      <button id="next" type="button" aria-label="Próximo mês">›</button>
+    </div>
+  </div>
+  <div class="grid week" aria-hidden="true"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
+  <div class="grid" id="days"></div>
+  <ul class="legend" aria-label="Legenda do calendário">
+
+    <li><i class="has" aria-hidden="true"></i> Dia com escala</li>
+    <li><i aria-hidden="true"></i> Dia sem escala</li>
+    <li><i class="selected" aria-hidden="true"></i> Selecionado</li>
+    <li><i class="today" aria-hidden="true"></i> Hoje</li>
+  </ul>
 </section>
-<section class="card detail" aria-labelledby="detail" aria-live="polite" aria-atomic="true">
-<h2 id="detail">Responsáveis do dia</h2>
-<p id="date"></p>
-<p id="status" hidden></p>
-<ul id="people"></ul>
+<section class="card detail" aria-labelledby="detail">
+  <h2 id="detail">Responsáveis do dia</h2>
+  <div id="daily" aria-live="polite" aria-atomic="true">
+    <time id="date"></time>
+    <p id="status" hidden></p>
+    <ul id="people"></ul>
+  </div>
 </section>
 </div>
-<footer><a href="https://docs.google.com/spreadsheets/d/1Y0G-FzO2Yr7BZ1qF9DJ0Es4fgtnZcSmv/edit" target="_blank" rel="noopener noreferrer">Planilha de origem</a> · 09/09/2025 a 18/12/2026</footer>
 </main>
+<footer class="site-footer"><div class="shell">
+  <span>Escala de 09/09/2025 a 18/12/2026</span>
+  <a href="https://docs.google.com/spreadsheets/d/1Y0G-FzO2Yr7BZ1qF9DJ0Es4fgtnZcSmv/edit" target="_blank" rel="noopener noreferrer">Planilha de origem ↗</a>
+</div></footer>
 <script>
 // Cada par associa o dia à lista da planilha. O hífen indica uma célula vazia.
 const groups = {
@@ -111,13 +201,15 @@ for (const [month, entries] of Object.entries(schedule)) {
 }
 
 const monthFormat = new Intl.DateTimeFormat('pt-BR', {month:'long',year:'numeric',timeZone:'UTC'});
-const dayFormat = new Intl.DateTimeFormat('pt-BR', {dateStyle:'full',timeZone:'UTC'});
+const accessibleDate = new Intl.DateTimeFormat('pt-BR', {dateStyle:'full',timeZone:'UTC'});
+const shortDate = new Intl.DateTimeFormat('pt-BR', {weekday:'short',day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
 const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'America/Sao_Paulo'}).format(new Date());
 const dates = [...assignments.keys()].sort();
-const pad = number => String(number).padStart(2,'0');
+const pad = value => String(value).padStart(2, '0');
+const parseDate = key => new Date(key + 'T00:00Z');
+const capitalize = text => text.charAt(0).toLocaleUpperCase('pt-BR') + text.slice(1);
 const months = [];
-const [firstYear, firstMonth] = dates[0].split('-').map(Number);
-for (let cursor = new Date(Date.UTC(firstYear, firstMonth - 1, 1));
+for (const cursor = parseDate(dates[0].slice(0,7) + '-01');
      cursor.toISOString().slice(0,7) <= dates.at(-1).slice(0,7);
      cursor.setUTCMonth(cursor.getUTCMonth() + 1)) {
   months.push(cursor.toISOString().slice(0,7));
@@ -126,66 +218,116 @@ for (let cursor = new Date(Date.UTC(firstYear, firstMonth - 1, 1));
 const get = id => document.getElementById(id);
 const grid = get('days');
 const jump = get('jump');
-for (const month of months) {
-  const label = monthFormat.format(new Date(month + '-01T00:00Z'));
-  jump.add(new Option(label.charAt(0).toUpperCase() + label.slice(1), month));
-}
+const prev = get('prev');
+const next = get('next');
+const monthLabel = key => capitalize(monthFormat.format(parseDate(key + '-01')));
+for (const month of months) jump.add(new Option(monthLabel(month), month));
 let monthIndex = months.indexOf(today.slice(0,7));
 if (monthIndex === -1) monthIndex = today < dates[0] ? 0 : months.length - 1;
 
-function showDay(key, button) {
-  grid.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
+function animate(element, name) {
+  element.dataset.animate = name;
+}
+document.addEventListener('animationend', event => {
+  if (event.target.dataset.animate) delete event.target.dataset.animate;
+});
+
+function showDay(key, button, interactive = false) {
+  const previous = grid.querySelector('[aria-pressed="true"]');
+  if (previous === button) return;
+  previous?.setAttribute('aria-pressed','false');
   button.setAttribute('aria-pressed','true');
   const names = assignments.get(key) ?? [];
-  get('date').textContent = dayFormat.format(new Date(key + 'T00:00Z'));
+  const date = get('date');
+  date.dateTime = key;
+  date.textContent = capitalize(shortDate.format(parseDate(key)));
   get('status').hidden = names.length > 0;
   get('status').textContent = assignments.has(key)
     ? 'A planilha deixou os responsáveis em branco para este dia.'
     : 'Sem escala registrada para este dia.';
-  get('people').replaceChildren(...names.map(name => {
+  const people = get('people');
+  people.replaceChildren(...names.map(name => {
     const item = document.createElement('li');
     item.textContent = name;
     return item;
   }));
+  // Keep the live region mounted so assistive technology can announce updates.
+  if (interactive) {
+    animate(button, 'selection');
+    for (const [index, item] of Array.from(people.children).entries()) {
+      item.animate([{opacity:.45,translate:'0 5px'},{opacity:1,translate:'0 0'}], {
+        duration: 260, delay: index * 30
+      });
+    }
+  }
 }
 
-function renderMonth() {
+function renderMonth(direction = 0) {
   const month = months[monthIndex];
   const [year, number] = month.split('-').map(Number);
-  const first = new Date(Date.UTC(year, number - 1, 1));
+  const first = parseDate(month + '-01');
   const length = new Date(Date.UTC(year, number, 0)).getUTCDate();
-  const offset = first.getUTCDay();
-  get('month').textContent = monthFormat.format(first);
-  get('prev').disabled = monthIndex === 0;
-  get('next').disabled = monthIndex === months.length - 1;
+  get('month').textContent = monthLabel(month);
+  prev.disabled = monthIndex === 0;
+  next.disabled = monthIndex === months.length - 1;
   jump.value = month;
-  grid.replaceChildren();
-  for (let i = 0; i < offset; i++) grid.append(document.createElement('span'));
   const firstScheduled = dates.find(key => key.startsWith(month) && assignments.get(key).length);
   const selected = today.startsWith(month) ? today : firstScheduled ?? month + '-01';
+  const cells = [];
+  for (let i = 0; i < first.getUTCDay(); i++) {
+    const blank = document.createElement('span');
+    blank.setAttribute('aria-hidden','true');
+    cells.push(blank);
+  }
+  let selectedButton;
   for (let day = 1; day <= length; day++) {
     const key = month + '-' + pad(day);
     const button = document.createElement('button');
     const hasTeam = Boolean(assignments.get(key)?.length);
+    button.type = 'button';
     button.className = hasTeam ? 'day scheduled' : 'day';
     button.textContent = day;
     button.setAttribute('aria-pressed','false');
-    button.setAttribute('aria-label', dayFormat.format(new Date(key + 'T00:00Z')) + (hasTeam ? ', com responsáveis' : ', sem responsáveis'));
+    button.setAttribute('aria-label', accessibleDate.format(parseDate(key)) + (hasTeam ? ', com responsáveis' : ', sem responsáveis'));
     if (key === today) button.setAttribute('aria-current','date');
     if (hasTeam) {
-      const dot = document.createElement('span');
-      dot.className = 'dot';
-      dot.setAttribute('aria-hidden','true');
-      button.append(dot);
+      const indicator = document.createElement('span');
+      indicator.className = 'indicator';
+      indicator.setAttribute('aria-hidden','true');
+      button.append(indicator);
     }
-    button.addEventListener('click', () => showDay(key, button));
-    grid.append(button);
-    if (key === selected) showDay(key, button);
+    button.addEventListener('click', () => {
+      showDay(key, button, !motion.matches);
+      const panel = get('detail').parentElement;
+      if (matchMedia('(max-width: 780px)').matches && panel.getBoundingClientRect().top >= innerHeight - 60) {
+        panel.scrollIntoView({block:'end', behavior:motion.matches ? 'instant' : 'smooth'});
+      }
+    });
+    cells.push(button);
+    if (key === selected) selectedButton = button;
+  }
+  grid.replaceChildren(...cells);
+  showDay(selected, selectedButton);
+  if (!motion.matches) {
+    grid.getAnimations().forEach(animation => animation.cancel());
+    grid.animate([{opacity:.35,translate:(direction * 12) + 'px 4px'},{opacity:1,translate:'0 0'}], {
+      duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)'
+    });
   }
 }
-get('prev').addEventListener('click', () => { monthIndex--; renderMonth(); });
-get('next').addEventListener('click', () => { monthIndex++; renderMonth(); });
-jump.addEventListener('change', () => { monthIndex = months.indexOf(jump.value); renderMonth(); });
+
+function goTo(index) {
+  if (index < 0 || index >= months.length || index === monthIndex) return;
+  const direction = Math.sign(index - monthIndex);
+  monthIndex = index;
+  const focused = document.activeElement;
+  renderMonth(direction);
+  if (focused?.disabled) jump.focus();
+}
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+prev.addEventListener('click', () => goTo(monthIndex - 1));
+next.addEventListener('click', () => goTo(monthIndex + 1));
+jump.addEventListener('change', () => goTo(months.indexOf(jump.value)));
 renderMonth();
 </script>
 </body>
