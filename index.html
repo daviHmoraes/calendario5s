@@ -5,45 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calendário 5S</title>
 <style>
-:root{font-family:Inter,system-ui,sans-serif;color:#122b42;background:#edf4fa;color-scheme:light;--blue:#00579d;--border:#cdddea}
+:root{font-family:Inter,system-ui,sans-serif;color:#142f26;background:#f4f2e9;color-scheme:light;--green:#0b4533;--border:#d9dfd2}
 *{box-sizing:border-box}
 body{margin:0}
-header{background:#003968;color:white;padding:30px max(20px,calc((100% - 1100px)/2));border-bottom:5px solid #55b8ef}
+header{background:#f1efe5;color:#083728;padding:30px max(20px,calc((100% - 1100px)/2));border-bottom:5px solid #60916f}
 h1{margin:0;font-size:clamp(28px,5vw,44px);letter-spacing:-.05em}
-header p{margin:8px 0 0;color:#d7ecff}
+header p{margin:8px 0 0;color:#445c4f}
 main{max-width:1140px;margin:28px auto;padding:0 20px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:20px;align-items:start}
-.card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:0 5px 18px #00396816}
+.card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:0 5px 18px #08372816}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .controls{display:flex;gap:6px;align-items:center}
 button,select{font:inherit;color:inherit;border:1px solid var(--border);border-radius:10px;background:#fff;min-height:42px;padding:6px 10px}
 button{cursor:pointer}
-button:hover:not(:disabled),select:hover{background:#e7f2fd}
+button:hover:not(:disabled),select:hover{background:#e9f1e5}
 button:disabled{opacity:.4;cursor:default}
-:focus-visible{outline:3px solid #00579d;outline-offset:2px}
+:focus-visible{outline:3px solid #0b4533;outline-offset:2px}
 .month{text-transform:capitalize;margin:0;font-size:clamp(19px,3vw,26px);letter-spacing:-.04em}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.week{color:#405d75;text-align:center;font-weight:650;font-size:12px;padding-bottom:8px}
-.day{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;min-height:65px;padding:9px;font-weight:700;color:#405d75;background:#f5f8fc}
-.day.scheduled{background:#dceeff;color:#00477f;border-color:#adceea}
-.day[aria-pressed=true]{background:#00579d;color:white;border-color:#00579d}
-.day[aria-current=date]{box-shadow:inset 0 0 0 2px #55b8ef}
-.day:hover[aria-pressed=true]{background:#003968}
+.week{color:#445c4f;text-align:center;font-weight:650;font-size:12px;padding-bottom:8px}
+.day{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;min-height:65px;padding:9px;font-weight:700;color:#445c4f;background:#f8f8f1}
+.day.scheduled{background:#e1eddd;color:#0b4533;border-color:#bed3bc}
+.day[aria-pressed=true]{background:#0b4533;color:white;border-color:#0b4533}
+.day[aria-current=date]{box-shadow:inset 0 0 0 2px #60916f}
+.day:hover[aria-pressed=true]{background:#083728}
 .dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
-.legend,footer,.detail p{font-size:14px;color:#405d75}
+.legend,footer,.detail p{font-size:14px;color:#445c4f}
 .legend{display:flex;gap:8px;align-items:center;margin:16px 0 0}
-.detail{border-top:4px solid #00579d}
+.detail{border-top:4px solid #0b4533}
 .detail h2{margin:0;font-size:19px}
 .detail p{line-height:1.5;margin:12px 0}
-#date{font-weight:650;color:#003968}
+#date{font-weight:650;color:#083728}
 ul{list-style:none;padding:0;margin:0}
-li{background:#edf5fd;border-radius:10px;margin-top:8px;padding:10px 12px;overflow-wrap:anywhere}
-footer{padding:16px 0}a{color:var(--blue)}
+li{background:#edf2e8;border-radius:10px;margin-top:8px;padding:10px 12px;overflow-wrap:anywhere}
+footer{padding:16px 0}a{color:var(--green)}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.card{padding:14px}.day{min-height:51px;padding:6px}.grid{gap:4px}main{padding:0 12px;margin-top:16px}}
+header{display:flex;align-items:center;gap:clamp(12px,3vw,22px)}
+.header-emblem{flex:none;display:grid;place-items:center;width:clamp(54px,10vw,76px);aspect-ratio:1;overflow:hidden}
+.header-emblem img{display:block;width:100%;height:100%;object-fit:contain;transform:scale(1.42)}
 </style>
 </head>
 <body>
-<header><h1>Calendário 5S</h1><p>Selecione um dia para ver quem está na escala.</p></header>
+<header><div class="header-emblem"><img src="emblema-mi81.png" alt="Emblema MI 81" width="68" height="68"></div><div><h1>Calendário 5S · Turma MI81</h1><p>Selecione um dia para ver quem está na escala.</p></div></header>
 <main>
 <div class="layout">
 <section class="card" aria-labelledby="month">
