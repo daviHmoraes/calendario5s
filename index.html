@@ -23,7 +23,7 @@ body {
   margin: 0;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(ellipse at 90% 12%, #dfeadb 0, transparent 42%), #f3f1e8;
+  background: #f3f1e8;
 }
 .shell { width: min(100% - 48px, 1160px); margin-inline: auto; }
 .masthead { border-bottom: 1px solid #b7cbb8; background: #efede2; }
@@ -39,8 +39,8 @@ h1 { font-size: clamp(24px, 4vw, 46px); line-height: 1.05; letter-spacing: -.055
 .masthead p { color: var(--muted); margin-top: 7px; font-size: clamp(.84rem, 2vw, 1rem); }
 main.shell { flex: 1; display: grid; align-content: center; padding-block: clamp(18px, 4vh, 44px); }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(286px, .43fr); gap: clamp(14px, 2.5vw, 28px); }
-.card { min-width: 0; border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 16px 44px #10372b10; }
-.calendar { background: #fffefa; padding: clamp(13px, 2.4vw, 27px); animation: enter 560ms var(--ease) 50ms both; }
+.card { min-width: 0; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 2px 8px #10372b0a; }
+.calendar { background: #fffefa; padding: clamp(13px, 2.4vw, 27px); }
 .toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
 .month { font-size: clamp(1.35rem, 3vw, 2.15rem); letter-spacing: -.055em; line-height: 1.08; }
 .controls { display: flex; align-items: center; gap: 5px; max-width: 100%; }
@@ -74,8 +74,6 @@ button:disabled { opacity: .38; cursor: default; }
 [data-team="mateus"] { --team-color: #24824c; }
 [data-team="joao"] { --team-color: #7141b1; }
 [data-team="christian"] { --team-color: #087c84; }
-[data-team="lucas"] { --team-color: #a53227; }
-[data-team="ajuste-arthur"] { --team-color: #736003; }
 .indicator, .team-swatch {
   display: inline-block; flex: none; width: clamp(16px, 3vw, 32px); height: 6px;
   border-radius: 99px; background: var(--team-color);
@@ -114,9 +112,8 @@ button:active:not(:disabled) { transform: scale(.95); }
 .legend .selected { background: var(--green); border-color: var(--green); }
 .legend .today { border: 2px dashed #477853; }
 .detail {
-  background: radial-gradient(ellipse at 100% 0%, #21614a, transparent 68%), #103a2c;
+  background: #103a2c;
   color: #fff; padding: clamp(17px, 2.5vw, 30px);
-  animation: enter 600ms var(--ease) 115ms both;
 }
 .detail h2 { color: #d0e9d1; font-size: .83rem; letter-spacing: .04em; font-weight: 700; }
 #date { display: block; white-space: nowrap; font-size: clamp(.93rem, 1.65vw, 1.22rem); font-weight: 750; margin-block: 10px 15px; }
@@ -144,11 +141,6 @@ a:hover { text-decoration-thickness: 2px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-#people:not(:empty) {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(3, auto);
-  align-items: center; gap: 10px 0; padding-block: 4px;
-}
 #people li {
   min-width: 0; display: grid; justify-items: center; align-content: center; gap: 2px;
   padding: 0 2px; background: none; border: 0; text-align: center;
@@ -159,7 +151,6 @@ a:hover { text-decoration-thickness: 2px; }
 #people li:nth-child(2) { grid-area: 2 / 1 / 3 / 3; }
 #people li:nth-child(3) { grid-area: 2 / 3 / 3 / 5; }
 #people li:nth-child(4) { grid-area: 3 / 2 / 4 / 4; }
-#people:not(:has(li:nth-child(4))) { grid-template-rows: repeat(2, auto); }
 .jersey { position: relative; display: grid; justify-items: center; width: min(100%, clamp(58px, 8vw, 74px)); }
 .jersey img { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 2px #082f25a0); }
 .jersey-number {
@@ -168,6 +159,60 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .day.weekend:not([aria-pressed=true]) { color: #506356; background: #f4f2e9; }
 .day.weekend:hover:not([aria-pressed=true]) { background: #e9eee3; }
+.formation-help { color: #d0e9d1; font-size: .75rem; margin: 0 0 10px; }
+.player {
+  display: grid; justify-items: center; align-content: center; gap: 2px;
+  width: 100%; padding: 4px; border: 1px solid transparent; border-radius: 10px;
+  min-height: 0; background: transparent; color: inherit; font: inherit; text-shadow: inherit;
+  cursor: grab; touch-action: none; user-select: none;
+}
+.player:hover, .player:focus-visible { background: #ffffff13; }
+.player:focus-visible { outline-color: #ccecc0; }
+.player[aria-pressed=true], .player.drop-target { border-color: #ccecc0; background: #ffffff21; }
+.player.dragging { position: relative; z-index: 3; pointer-events: none; background: transparent; transition: none; }
+.player:active { cursor: grabbing; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.player .jersey { transition: scale 280ms var(--ease), filter 280ms var(--ease); }
+.player:hover .jersey, .player:focus-visible .jersey { scale: 1.06; }
+.player.dragging .jersey { scale: 1.13; filter: drop-shadow(0 8px 6px #001a12a0); }
+.player.drop-target .jersey { scale: .92; }
+.ghost-player .jersey { opacity: .52; }
+.role-tools { margin-top: 16px; padding-top: 12px; border-top: 1px solid #ffffff30; }
+.role-tools h3 { margin: 0 0 5px; font-size: .85rem; }
+.role-tools p { margin: 0 0 9px; }
+.role-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.role-tool { display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; padding: 6px 1px; color: #fff; background: #ffffff13; border-color: #ffffff40; font-size: .64rem; cursor: grab; touch-action: none; user-select: none; }
+.role-tool:hover, .role-tool[aria-pressed=true] { background: #ffffff28; border-color: #ccecc0; }
+.role-tool .role-icon { font-size: 1.24rem; line-height: 1; }
+.role-tool[data-assigned] { box-shadow: inset 0 -2px #abd7a4; }
+.player-role { color: #d9f1d9; font-size: .68rem; }
+.role-ghost { position: fixed; pointer-events: none; z-index: 10; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #f3f1e8; box-shadow: 0 5px 14px #001a1260; font-size: 1.45rem; transform: translate(-50%,-50%); }
+.role-tools button:focus-visible { outline-color: #ccecc0; }
+/* Reserve the same calendar and lineup space in every view. */
+#days { grid-template-rows: repeat(6, var(--day-height)); }
+.calendar { --day-height: clamp(51px, 7.8vh, 78px); }
+.day { min-height: 0; }
+.toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.month { white-space: nowrap; }
+#daily { position: relative; }
+#team-name { height: 18px; line-height: 18px; }
+#team-name[hidden] { display: flex; visibility: hidden; }
+#formation-help { min-height: 2.7em; }
+#formation-help[hidden], #role-tools[hidden] { display: block; visibility: hidden; }
+#status { position: absolute; top: 90px; inset-inline: 0; }
+#people {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, 136px);
+  align-items: center; gap: 3px 0; padding-block: 4px;
+}
+@media (max-width: 1080px) {
+  .toolbar { grid-template-columns: minmax(0, 1fr); }
+  .controls { justify-self: start; }
+}
+@media (max-width: 480px) {
+  .calendar { --day-height: 46px; }
+  .controls { justify-self: stretch; }
+}
 </style>
 </head>
 <body>
@@ -206,7 +251,14 @@ a:hover { text-decoration-thickness: 2px; }
     <time id="date"></time>
     <p id="team-name" hidden></p>
     <p id="status" hidden></p>
-    <ul id="people"></ul>
+    <p class="formation-help" id="formation-help" hidden>Arraste para trocar posições ou selecione dois jogadores.</p>
+    <ul id="people" aria-describedby="formation-help"></ul>
+    <section class="role-tools" id="role-tools" aria-labelledby="role-title" hidden>
+      <h3 id="role-title">Funções do 5S</h3>
+      <p class="formation-help" id="role-help">Arraste um item para uma camisa ou selecione o item e depois a pessoa.</p>
+      <div class="role-bar" id="role-bar" aria-describedby="role-help"></div>
+    </section>
+    <p id="formation-feedback" class="sr-only" role="status"></p>
   </div>
 </section>
 </div>
@@ -248,17 +300,15 @@ const schedule = {
 };
 const teams = {
   patricia: 'Equipe da Patrícia',
-  arthur: 'Equipe do Arthur',
+  arthur: 'Equipe do Martins',
   gustavo: 'Equipe do Gustavo',
   mateus: 'Equipe do Mateus',
   joao: 'Equipe do João',
-  christian: 'Equipe do Christian',
-  lucas: 'Equipe extra do Lucas',
-  'ajuste-arthur': 'Equipe extra do Arthur'
+  christian: 'Equipe do Christian'
 };
 const teamByGroup = {
   A: 'patricia', B: 'arthur', C: 'gustavo', D: 'mateus', E: 'joao',
-  F: 'christian', G: 'joao', H: 'christian', I: 'lucas', J: 'ajuste-arthur'
+  F: 'christian', G: 'joao', H: 'christian', I: 'arthur', J: 'gustavo'
 };
 // Vínculos confirmados entre a escala de limpeza e a tabela de camisas.
 const jerseyNumbers = {
@@ -267,7 +317,8 @@ const jerseyNumbers = {
   'Arthur Jardim': '24', 'João': '9', 'Pedro Henrique': '05', 'Davi': '00',
   'Christian': '91', 'Nathan': '16', 'Arthur de Quadra': '20', 'Artur de Quadra': '20',
   'Nicolas': '14', 'Lucas': '11', 'Pedro Luiz': '10', 'Pedro Pontes': '05',
-  'Marcus': '23', 'Mateus': '69', 'Heitor': '18', 'Arthur Miguel': '7'
+  'Marcus': '23', 'Mateus': '69', 'Heitor': '18', 'Arthur Miguel': '7',
+  'Luiz Ghustavo': '77'
 };
 function isWeekend(key) {
   const weekday = parseDate(key).getUTCDay();
@@ -328,6 +379,304 @@ document.addEventListener('animationend', event => {
   if (event.target.dataset.animate) delete event.target.dataset.animate;
 });
 
+const people = get('people');
+const formationStorageKey = 'calendario5s:formacoes';
+let formations = {};
+try {
+  const saved = JSON.parse(localStorage.getItem(formationStorageKey));
+  if (saved && typeof saved === 'object' && !Array.isArray(saved)) formations = saved;
+} catch {
+  // The formation remains editable if the browser blocks local storage.
+}
+let formationDay = '';
+let picked = null;
+let drag = null;
+let ignoreClick = false;
+
+const ghostPlayer = 'Luiz Ghustavo';
+
+function formationFor(key, names) {
+  const previous = formations[key];
+  const saved = Array.isArray(previous) && names.includes(ghostPlayer) &&
+    previous.length === names.length - 1 && !previous.includes(ghostPlayer)
+    ? [...previous, ghostPlayer] : previous;
+  return Array.isArray(saved) && saved.length === names.length &&
+    new Set(saved).size === names.length && saved.every(name => names.includes(name))
+    ? saved : names;
+}
+
+function pick(player) {
+  picked?.setAttribute('aria-pressed', 'false');
+  picked = player;
+  picked?.setAttribute('aria-pressed', 'true');
+}
+
+function playerPositions(...players) {
+  return new Map(players.map(player => [player, player.getBoundingClientRect()]));
+}
+
+function animatePositions(positions) {
+  if (motion.matches) return;
+  for (const [player, before] of positions) {
+    player.getAnimations().forEach(animation => animation.cancel());
+    const after = player.getBoundingClientRect();
+    const dx = before.left - after.left;
+    const dy = before.top - after.top;
+    if (Math.hypot(dx, dy) < 1) continue;
+    // A small overshoot makes the shirt settle into the slot after it slides.
+    player.animate([
+      {translate: dx + 'px ' + dy + 'px', offset: 0, easing: 'cubic-bezier(.16,.78,.25,1)'},
+      {translate: (-dx * .035) + 'px ' + (-dy * .035) + 'px', offset: .82, easing: 'ease-out'},
+      {translate: '0 0', offset: 1}
+    ], {duration: 440});
+  }
+}
+
+function swapPlayers(source, target, positions = playerPositions(source, target)) {
+  if (source === target) return;
+  const players = Array.from(people.children);
+  const from = players.indexOf(source.closest('li'));
+  const to = players.indexOf(target.closest('li'));
+  [players[from], players[to]] = [players[to], players[from]];
+  people.replaceChildren(...players);
+  animatePositions(positions);
+  formations[formationDay] = players.map(item => item.dataset.player);
+  try {
+    localStorage.setItem(formationStorageKey, JSON.stringify(formations));
+  } catch {
+    // Keep changes in memory for this visit.
+  }
+  get('formation-feedback').textContent =
+    source.closest('li').dataset.player + ' trocou de posição com ' + target.closest('li').dataset.player + '.';
+}
+
+function playerAt(x, y) {
+  const slot = document.elementFromPoint(x, y)?.closest('#people > li');
+  return slot?.querySelector('.player');
+}
+
+function clearDrag() {
+  if (!drag) return;
+  const { player, id, target } = drag;
+  drag = null;
+  player.classList.remove('dragging');
+  player.style.removeProperty('translate');
+  target?.classList.remove('drop-target');
+  if (player.hasPointerCapture(id)) player.releasePointerCapture(id);
+}
+
+people.addEventListener('pointerdown', event => {
+  const player = event.target.closest('.player');
+  if (!player || event.button !== 0 || !event.isPrimary || drag) return;
+  ignoreClick = false;
+  drag = { player, id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+  player.setPointerCapture(event.pointerId);
+});
+people.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId) return;
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  if (!drag.moved && Math.hypot(dx, dy) < 7) return;
+  drag.moved = true;
+  pick(null);
+  drag.player.classList.add('dragging');
+  drag.player.style.translate = dx + 'px ' + dy + 'px';
+  drag.target?.classList.remove('drop-target');
+  const target = playerAt(event.clientX, event.clientY);
+  drag.target = target === drag.player ? null : target;
+  drag.target?.classList.add('drop-target');
+});
+people.addEventListener('pointerup', event => {
+  if (drag?.id !== event.pointerId) return;
+  const { player, moved } = drag;
+  const target = moved ? playerAt(event.clientX, event.clientY) : null;
+  const positions = moved ? playerPositions(...(target ? [player, target] : [player])) : null;
+  clearDrag();
+  if (moved) {
+    ignoreClick = true;
+    if (target && target !== player) swapPlayers(player, target, positions);
+    else animatePositions(positions);
+  }
+});
+for (const type of ['pointercancel', 'lostpointercapture']) {
+  people.addEventListener(type, event => {
+    if (drag?.id !== event.pointerId) return;
+    const positions = drag.moved ? playerPositions(drag.player) : null;
+    clearDrag();
+    if (positions) animatePositions(positions);
+  });
+}
+people.addEventListener('click', event => {
+  const player = event.target.closest('.player');
+  if (!player) return;
+  if (ignoreClick && event.detail > 0) {
+    ignoreClick = false;
+    return;
+  }
+  if (selectedTool) {
+    assignTool(selectedTool, player);
+    return;
+  }
+  if (picked && picked !== player) {
+    const source = picked;
+    pick(null);
+    swapPlayers(source, player);
+    source.focus({preventScroll:true});
+  } else {
+    pick(picked === player ? null : player);
+  }
+});
+people.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    setTool(null);
+    pick(null);
+    clearDrag();
+  }
+});
+
+const toolsById = {
+  broom1: { label: 'Vassoura 1', icon: '🧹' },
+  broom2: { label: 'Vassoura 2', icon: '🧹' },
+  duster: { label: 'Espanador', icon: '🪶' },
+  trash: { label: 'Lixo', icon: '🗑️' }
+};
+const rolesKey = 'calendario5s:funcoes';
+let rolesByDay = {};
+try {
+  const saved = JSON.parse(localStorage.getItem(rolesKey));
+  if (saved && typeof saved === 'object' && !Array.isArray(saved)) rolesByDay = saved;
+} catch {
+  // Keep assignments in memory if storage is unavailable.
+}
+const roleBar = get('role-bar');
+let selectedTool = null;
+let roleDrag = null;
+let ignoreToolClick = false;
+const roleButtons = new Map();
+for (const [id, {label, icon}] of Object.entries(toolsById)) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'role-tool';
+  button.dataset.tool = id;
+  const symbol = document.createElement('span');
+  symbol.className = 'role-icon';
+  symbol.textContent = icon;
+  symbol.setAttribute('aria-hidden','true');
+  button.append(symbol, label);
+  roleBar.append(button);
+  roleButtons.set(id, button);
+}
+
+function setTool(id) {
+  selectedTool = id;
+  for (const [key, button] of roleButtons) button.setAttribute('aria-pressed', String(key === id));
+  if (id) pick(null);
+}
+
+function refreshRoles() {
+  const active = rolesByDay[formationDay] ?? {};
+  const names = Array.from(people.children, item => item.dataset.player);
+  for (const [id, button] of roleButtons) {
+    const owner = names.includes(active[id]) ? active[id] : null;
+    button.toggleAttribute('data-assigned', Boolean(owner));
+    button.setAttribute('aria-label', toolsById[id].label + (owner ? ', com ' + owner : ', disponível'));
+    button.title = owner ? toolsById[id].label + ' · ' + owner : toolsById[id].label;
+  }
+  for (const item of people.children) {
+    const badge = item.querySelector('.player-role');
+    const id = Object.keys(toolsById).find(key => active[key] === item.dataset.player);
+    badge.hidden = !id;
+    badge.textContent = id ? toolsById[id].icon + ' ' + toolsById[id].label : '';
+  }
+}
+
+function assignTool(id, player) {
+  const name = player.closest('li').dataset.player;
+  const roles = {...rolesByDay[formationDay]};
+  const toggleOff = roles[id] === name;
+  for (const key of Object.keys(toolsById)) {
+    if (roles[key] === name) delete roles[key];
+  }
+  if (!toggleOff) roles[id] = name;
+  rolesByDay[formationDay] = roles;
+  try {
+    localStorage.setItem(rolesKey, JSON.stringify(rolesByDay));
+  } catch {
+    // Keep this visit editable even without storage.
+  }
+  setTool(null);
+  refreshRoles();
+  get('formation-feedback').textContent = toggleOff
+    ? 'Função removida de ' + name + '.'
+    : toolsById[id].label + ' atribuído a ' + name + '.';
+}
+
+function clearRoleDrag() {
+  if (!roleDrag) return;
+  const {button, pointerId, ghost, target} = roleDrag;
+  roleDrag = null;
+  ghost?.remove();
+  target?.classList.remove('drop-target');
+  if (button.hasPointerCapture(pointerId)) button.releasePointerCapture(pointerId);
+}
+
+roleBar.addEventListener('pointerdown', event => {
+  const button = event.target.closest('.role-tool');
+  if (!button || event.button !== 0 || !event.isPrimary || roleDrag) return;
+  ignoreToolClick = false;
+  roleDrag = {button, pointerId:event.pointerId, x:event.clientX, y:event.clientY};
+  button.setPointerCapture(event.pointerId);
+});
+roleBar.addEventListener('pointermove', event => {
+  if (roleDrag?.pointerId !== event.pointerId) return;
+  if (!roleDrag.ghost) {
+    if (Math.hypot(event.clientX - roleDrag.x, event.clientY - roleDrag.y) < 7) return;
+    const ghost = document.createElement('span');
+    ghost.className = 'role-ghost';
+    ghost.setAttribute('aria-hidden','true');
+    ghost.textContent = toolsById[roleDrag.button.dataset.tool].icon;
+    document.body.append(ghost);
+    roleDrag.ghost = ghost;
+    setTool(null);
+  }
+  roleDrag.ghost.style.left = event.clientX + 'px';
+  roleDrag.ghost.style.top = event.clientY + 'px';
+  roleDrag.target?.classList.remove('drop-target');
+  roleDrag.target = playerAt(event.clientX, event.clientY);
+  roleDrag.target?.classList.add('drop-target');
+});
+roleBar.addEventListener('pointerup', event => {
+  if (roleDrag?.pointerId !== event.pointerId) return;
+  const {button, ghost} = roleDrag;
+  const target = ghost ? playerAt(event.clientX, event.clientY) : null;
+  clearRoleDrag();
+  if (ghost) {
+    ignoreToolClick = true;
+    if (target) assignTool(button.dataset.tool, target);
+  }
+});
+for (const type of ['pointercancel', 'lostpointercapture']) {
+  roleBar.addEventListener(type, event => {
+    if (roleDrag?.pointerId === event.pointerId) clearRoleDrag();
+  });
+}
+roleBar.addEventListener('click', event => {
+  const button = event.target.closest('.role-tool');
+  if (!button) return;
+  if (ignoreToolClick && event.detail > 0) {
+    ignoreToolClick = false;
+    return;
+  }
+  const id = button.dataset.tool;
+  setTool(selectedTool === id ? null : id);
+});
+roleBar.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    setTool(null);
+    clearRoleDrag();
+  }
+});
+
 function showDay(key, button, interactive = false) {
   const previous = grid.querySelector('[aria-pressed="true"]');
   if (previous === button) return;
@@ -346,14 +695,28 @@ function showDay(key, button, interactive = false) {
   get('status').textContent = weekend ? 'Fim de semana, sem escala de 5S.' : assignments.has(key)
     ? 'A planilha deixou os responsáveis em branco para este dia.'
     : 'Sem escala registrada para este dia.';
-  const people = get('people');
-  people.replaceChildren(...names.map(name => {
+  clearDrag();
+  pick(null);
+  clearRoleDrag();
+  setTool(null);
+  formationDay = key;
+  get('formation-feedback').textContent = '';
+  get('formation-help').hidden = names.length < 2;
+  const lineup = team === 'patricia' ? [...names, ghostPlayer] : names;
+  people.replaceChildren(...formationFor(key, lineup).map(name => {
     const item = document.createElement('li');
+    item.dataset.player = name;
+    const player = document.createElement('button');
+    const ghost = name === ghostPlayer;
+    player.className = ghost ? 'player ghost-player' : 'player';
+    player.type = 'button';
+    player.setAttribute('aria-pressed', 'false');
     const shirt = document.createElement('span');
     shirt.className = 'jersey';
     const image = document.createElement('img');
     image.src = 'camisa-mi81.png';
     image.alt = '';
+    image.draggable = false;
     image.width = 94;
     image.height = 126;
     const number = document.createElement('span');
@@ -363,16 +726,23 @@ function showDay(key, button, interactive = false) {
     const caption = document.createElement('span');
     caption.textContent = name;
     shirt.append(image, number);
-    item.append(shirt, caption);
+    const badge = document.createElement('span');
+    badge.className = 'player-role';
+    badge.hidden = true;
+    player.append(shirt, caption, badge);
+    item.append(player);
     return item;
   }));
+  get('role-tools').hidden = !names.length;
+  refreshRoles();
   // Keep the live region mounted so assistive technology can announce updates.
   if (interactive) {
     animate(button, 'selection');
     for (const [index, item] of Array.from(people.children).entries()) {
-      item.animate([{opacity:.45,translate:'0 5px'},{opacity:1,translate:'0 0'}], {
-        duration: 260, delay: index * 30
-      });
+      item.animate([
+        {opacity:.3, translate:'0 14px', scale:.94},
+        {opacity:1, translate:'0 0', scale:1}
+      ], {duration: 420, delay: index * 35, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'});
     }
   }
 }
