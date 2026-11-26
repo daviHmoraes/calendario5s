@@ -68,8 +68,37 @@ button:disabled { opacity: .38; cursor: default; }
   box-shadow: 0 0 0 2px #fffefa, 0 0 0 4px #54835c, 0 5px 13px #10372b45; z-index: 1;
 }
 .day[aria-pressed=true]::after { content: '✓'; font-size: .72rem; position: absolute; top: 2px; right: 4px; }
-.indicator { width: clamp(13px, 2vw, 27px); height: 5px; border-radius: 99px; background: #367d4c; }
-.day[aria-pressed=true] .indicator { background: #b4e39f; }
+[data-team="patricia"] { --team-color: #b32469; }
+[data-team="arthur"] { --team-color: #1368b5; }
+[data-team="gustavo"] { --team-color: #b6520c; }
+[data-team="mateus"] { --team-color: #24824c; }
+[data-team="joao"] { --team-color: #7141b1; }
+[data-team="christian"] { --team-color: #087c84; }
+[data-team="lucas"] { --team-color: #a53227; }
+[data-team="ajuste-arthur"] { --team-color: #736003; }
+.indicator, .team-swatch {
+  display: inline-block; flex: none; width: clamp(16px, 3vw, 32px); height: 6px;
+  border-radius: 99px; background: var(--team-color);
+}
+.day[aria-pressed=true] .indicator { outline: 1px solid #fff; }
+.day.past { background: #edeee8; }
+.day.past.scheduled { background: #e8ede5; }
+.day.past:hover { background: #e0e9dc; }
+.day.past[aria-pressed=true] { background: var(--green); }
+.past-mark, .legend .past-key {
+  width: 8px; height: 8px; border: 1px solid currentColor; border-radius: 50%;
+  display: inline-grid; place-items: center;
+}
+.past-mark { position: absolute; top: 4px; left: 4px; color: #52685b; }
+.day[aria-pressed=true] .past-mark { color: #fff; }
+.past-mark::after, .past-key::after { content: ''; width: 1px; height: 4px; background: currentColor; transform: rotate(42deg); }
+.team-legend { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line); }
+.team-legend h3 { margin: 0 0 8px; font-size: .84rem; }
+#teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr)); gap: 7px 12px; margin: 0; padding: 0; list-style: none; }
+#teams li, #team-name { display: flex; align-items: center; gap: 7px; font-size: .77rem; }
+#team-name { color: #e0efdd; margin: -6px 0 12px; }
+#team-name[hidden] { display: none; }
+#team-name .team-swatch { outline: 1px solid #e0efdd; }
 .day:not(.scheduled)::before { content: ''; height: 5px; order: 1; }
 @media (hover: hover) {
   .controls button:hover:not(:disabled), select:hover { background: var(--mint); border-color: #7c9f80; }
@@ -82,7 +111,6 @@ button:active:not(:disabled) { transform: scale(.95); }
 .legend li { display: flex; align-items: center; gap: 7px; }
 
 .legend i { width: 13px; height: 13px; border-radius: 4px; background: #f7f8f1; border: 1px solid #aebdaf; }
-.legend .has { background: #b7d9b1; border-color: #68946d; }
 .legend .selected { background: var(--green); border-color: var(--green); }
 .legend .today { border: 2px dashed #477853; }
 .detail {
@@ -94,8 +122,6 @@ button:active:not(:disabled) { transform: scale(.95); }
 #date { display: block; white-space: nowrap; font-size: clamp(.93rem, 1.65vw, 1.22rem); font-weight: 750; margin-block: 10px 15px; }
 #status { color: #d0e9d1; font-size: .94rem; line-height: 1.45; }
 #people { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
-#people li { background: #ffffff12; border: 1px solid #ffffff29; border-radius: 11px; padding: 9px 11px; overflow-wrap: anywhere; }
-#people li::before { content: ''; display: inline-block; width: 7px; aspect-ratio: 1; border-radius: 50%; background: #b8de9b; margin-right: 9px; vertical-align: 2px; }
 .site-footer { border-top: 1px solid #cbd7c8; background: #edeee3; }
 .site-footer .shell { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 14px; padding-block: 13px; font-size: .78rem; color: var(--muted); }
 a { color: var(--green); text-underline-offset: 3px; }
@@ -106,7 +132,6 @@ a:hover { text-decoration-thickness: 2px; }
 @media (max-width: 780px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   main.shell { align-content: start; }
-  #people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 480px) {
   .shell { width: calc(100% - 24px); }
@@ -119,6 +144,30 @@ a:hover { text-decoration-thickness: 2px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+#people:not(:empty) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, auto);
+  align-items: center; gap: 10px 0; padding-block: 4px;
+}
+#people li {
+  min-width: 0; display: grid; justify-items: center; align-content: center; gap: 2px;
+  padding: 0 2px; background: none; border: 0; text-align: center;
+  font-weight: 750; font-size: .72rem; line-height: 1.15;
+  overflow-wrap: anywhere; text-shadow: 0 1px 3px #082f25;
+}
+#people li:nth-child(1) { grid-area: 1 / 2 / 2 / 4; }
+#people li:nth-child(2) { grid-area: 2 / 1 / 3 / 3; }
+#people li:nth-child(3) { grid-area: 2 / 3 / 3 / 5; }
+#people li:nth-child(4) { grid-area: 3 / 2 / 4 / 4; }
+#people:not(:has(li:nth-child(4))) { grid-template-rows: repeat(2, auto); }
+.jersey { position: relative; display: grid; justify-items: center; width: min(100%, clamp(58px, 8vw, 74px)); }
+.jersey img { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 2px #082f25a0); }
+.jersey-number {
+  position: absolute; top: 50%; transform: translateY(-50%); color: #103a2c;
+  font-size: clamp(1.18rem, 3vw, 1.5rem); font-weight: 900; line-height: 1; letter-spacing: -.055em; text-shadow: none;
+}
+.day.weekend:not([aria-pressed=true]) { color: #506356; background: #f4f2e9; }
+.day.weekend:hover:not([aria-pressed=true]) { background: #e9eee3; }
 </style>
 </head>
 <body>
@@ -141,16 +190,21 @@ a:hover { text-decoration-thickness: 2px; }
   <div class="grid" id="days"></div>
   <ul class="legend" aria-label="Legenda do calendário">
 
-    <li><i class="has" aria-hidden="true"></i> Dia com escala</li>
+    <li><i class="past-key" aria-hidden="true"></i> Dia útil que já passou</li>
     <li><i aria-hidden="true"></i> Dia sem escala</li>
     <li><i class="selected" aria-hidden="true"></i> Selecionado</li>
     <li><i class="today" aria-hidden="true"></i> Hoje</li>
   </ul>
+  <div class="team-legend">
+    <h3>Equipes por cor</h3>
+    <ul id="teams"></ul>
+  </div>
 </section>
 <section class="card detail" aria-labelledby="detail">
-  <h2 id="detail">Responsáveis do dia</h2>
+  <h2 id="detail">Escalação do dia</h2>
   <div id="daily" aria-live="polite" aria-atomic="true">
     <time id="date"></time>
+    <p id="team-name" hidden></p>
     <p id="status" hidden></p>
     <ul id="people"></ul>
   </div>
@@ -192,11 +246,41 @@ const schedule = {
   '2026-11': '02A 03B 04C 05D 06G 09F 10A 11B 12C 13D 16G 17F 18A 19B 20C 23D 24G 25F 26A 27B 30C',
   '2026-12': '01D 02G 03F 04A 07B 08C 09D 10G 11F 14A 15B 16C 17D 18G'
 };
+const teams = {
+  patricia: 'Equipe da Patrícia',
+  arthur: 'Equipe do Arthur',
+  gustavo: 'Equipe do Gustavo',
+  mateus: 'Equipe do Mateus',
+  joao: 'Equipe do João',
+  christian: 'Equipe do Christian',
+  lucas: 'Equipe extra do Lucas',
+  'ajuste-arthur': 'Equipe extra do Arthur'
+};
+const teamByGroup = {
+  A: 'patricia', B: 'arthur', C: 'gustavo', D: 'mateus', E: 'joao',
+  F: 'christian', G: 'joao', H: 'christian', I: 'lucas', J: 'ajuste-arthur'
+};
+// Vínculos confirmados entre a escala de limpeza e a tabela de camisas.
+const jerseyNumbers = {
+  'Patrícia': '03', 'Camile': '28', 'Arthur Martins': '01', 'Igor': '100',
+  'Gustavo': '19', 'Joaquim': '12', 'Murilo': '22', 'Renan': '8',
+  'Arthur Jardim': '24', 'João': '9', 'Pedro Henrique': '05', 'Davi': '00',
+  'Christian': '91', 'Nathan': '16', 'Arthur de Quadra': '20', 'Artur de Quadra': '20',
+  'Nicolas': '14', 'Lucas': '11', 'Pedro Luiz': '10', 'Pedro Pontes': '05',
+  'Marcus': '23', 'Mateus': '69', 'Heitor': '18', 'Arthur Miguel': '7'
+};
+function isWeekend(key) {
+  const weekday = parseDate(key).getUTCDay();
+  return weekday === 0 || weekday === 6;
+}
 const assignments = new Map();
 for (const [month, entries] of Object.entries(schedule)) {
   for (const entry of entries.split(' ')) {
-    const names = groups[entry[2]]?.split(', ') ?? [];
-    assignments.set(month + '-' + entry.slice(0, 2), names);
+    const group = entry[2];
+    assignments.set(month + '-' + entry.slice(0, 2), {
+      names: groups[group]?.split(', ') ?? [],
+      team: teamByGroup[group]
+    });
   }
 }
 
@@ -217,6 +301,18 @@ for (const cursor = parseDate(dates[0].slice(0,7) + '-01');
 
 const get = id => document.getElementById(id);
 const grid = get('days');
+function teamSwatch(team) {
+  const swatch = document.createElement('span');
+  swatch.className = 'team-swatch';
+  swatch.dataset.team = team;
+  swatch.setAttribute('aria-hidden', 'true');
+  return swatch;
+}
+for (const [team, label] of Object.entries(teams)) {
+  const item = document.createElement('li');
+  item.append(teamSwatch(team), label);
+  get('teams').append(item);
+}
 const jump = get('jump');
 const prev = get('prev');
 const next = get('next');
@@ -237,18 +333,37 @@ function showDay(key, button, interactive = false) {
   if (previous === button) return;
   previous?.setAttribute('aria-pressed','false');
   button.setAttribute('aria-pressed','true');
-  const names = assignments.get(key) ?? [];
+  const weekend = isWeekend(key);
+  const { names = [], team } = weekend ? {} : assignments.get(key) ?? {};
+  const teamName = get('team-name');
+  teamName.hidden = !team;
+  teamName.replaceChildren();
+  if (team) teamName.append(teamSwatch(team), teams[team]);
   const date = get('date');
   date.dateTime = key;
   date.textContent = capitalize(shortDate.format(parseDate(key)));
   get('status').hidden = names.length > 0;
-  get('status').textContent = assignments.has(key)
+  get('status').textContent = weekend ? 'Fim de semana, sem escala de 5S.' : assignments.has(key)
     ? 'A planilha deixou os responsáveis em branco para este dia.'
     : 'Sem escala registrada para este dia.';
   const people = get('people');
   people.replaceChildren(...names.map(name => {
     const item = document.createElement('li');
-    item.textContent = name;
+    const shirt = document.createElement('span');
+    shirt.className = 'jersey';
+    const image = document.createElement('img');
+    image.src = 'camisa-mi81.png';
+    image.alt = '';
+    image.width = 94;
+    image.height = 126;
+    const number = document.createElement('span');
+    number.className = 'jersey-number';
+    number.textContent = jerseyNumbers[name] ?? '–';
+    number.setAttribute('aria-label', jerseyNumbers[name] ? 'Camisa ' + jerseyNumbers[name] : 'Número da camisa não confirmado');
+    const caption = document.createElement('span');
+    caption.textContent = name;
+    shirt.append(image, number);
+    item.append(shirt, caption);
     return item;
   }));
   // Keep the live region mounted so assistive technology can announce updates.
@@ -271,7 +386,7 @@ function renderMonth(direction = 0) {
   prev.disabled = monthIndex === 0;
   next.disabled = monthIndex === months.length - 1;
   jump.value = month;
-  const firstScheduled = dates.find(key => key.startsWith(month) && assignments.get(key).length);
+  const firstScheduled = dates.find(key => key.startsWith(month) && assignments.get(key).names.length);
   const selected = today.startsWith(month) ? today : firstScheduled ?? month + '-01';
   const cells = [];
   for (let i = 0; i < first.getUTCDay(); i++) {
@@ -283,17 +398,29 @@ function renderMonth(direction = 0) {
   for (let day = 1; day <= length; day++) {
     const key = month + '-' + pad(day);
     const button = document.createElement('button');
-    const hasTeam = Boolean(assignments.get(key)?.length);
+    const weekend = isWeekend(key);
+    const team = weekend ? undefined : assignments.get(key)?.team;
+    const past = !weekend && key < today;
     button.type = 'button';
-    button.className = hasTeam ? 'day scheduled' : 'day';
+    button.className = 'day';
+    if (team) button.classList.add('scheduled');
+    if (weekend) button.classList.add('weekend');
+    if (past) button.classList.add('past');
     button.textContent = day;
     button.setAttribute('aria-pressed','false');
-    button.setAttribute('aria-label', accessibleDate.format(parseDate(key)) + (hasTeam ? ', com responsáveis' : ', sem responsáveis'));
+    const description = weekend ? 'fim de semana, sem escala' : team ? teams[team] : 'sem responsáveis';
+    const status = past ? ', dia passado' : '';
+    button.setAttribute('aria-label', accessibleDate.format(parseDate(key)) + ', ' + description + status);
+    if (past) {
+      const marker = document.createElement('span');
+      marker.className = 'past-mark';
+      marker.setAttribute('aria-hidden', 'true');
+      button.append(marker);
+    }
     if (key === today) button.setAttribute('aria-current','date');
-    if (hasTeam) {
-      const indicator = document.createElement('span');
+    if (team) {
+      const indicator = teamSwatch(team);
       indicator.className = 'indicator';
-      indicator.setAttribute('aria-hidden','true');
       button.append(indicator);
     }
     button.addEventListener('click', () => {
